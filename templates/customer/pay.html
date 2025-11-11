@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4>Make Payment</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    
+                    {% if form.snack.value %}
+                    <div class="alert alert-info">
+                        <strong>Total Amount:</strong> 
+                        <span id="total-amount">KSh 0</span>
+                    </div>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn btn-primary w-100">Request STK Push</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const snackSelect = document.getElementById('id_snack');
+    const quantityInput = document.getElementById('id_quantity');
+    const totalAmount = document.getElementById('total-amount');
+    
+    function calculateTotal() {
+        const selectedOption = snackSelect.options[snackSelect.selectedIndex];
+        const price = selectedOption.getAttribute('data-price');
+        const quantity = quantityInput.value;
+        
+        if (price && quantity) {
+            const total = parseFloat(price) * parseInt(quantity);
+            totalAmount.textContent = 'KSh ' + total.toFixed(2);
+        }
+    }
+    
+    // Add data-price attributes to options
+    { for snack in form.snack.field.queryset }
+        const option = document.querySelector('#id_snack option[value="{{ snack.id }}"]');
+        if (option) {
+            option.setAttribute('data-price', '{{ snack.price }}');
+        }
+    { endfor }
+    
+    snackSelect.addEventListener('change', calculateTotal);
+    quantityInput.addEventListener('input', calculateTotal);
+    
+    // Initial calculation
+    calculateTotal();
+});
+</script>
+{% endblock %}

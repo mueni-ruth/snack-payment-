@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Available Snacks</h2>
+        <div class="row">
+            {% for snack in snacks %}
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ snack.name }}</h5>
+                        <p class="card-text">KSh {{ snack.price }}</p>
+                        <a href="{% url 'initiate_payment' %}" class="btn btn-primary btn-sm">Buy Now</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <p>No snacks available at the moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'initiate_payment' %}" class="btn btn-primary w-100 mb-2">Buy Snacks</a>
+                <a href="{% url 'payment_history' %}" class="btn btn-outline-secondary w-100">Payment History</a>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Recent Payments</h5>
+            </div>
+            <div class="card-body">
+                {% for payment in recent_payments %}
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <div>
+                        <small>{{ payment.snack.name }}</small>
+                        <br>
+                        <small class="text-muted">{{ payment.created_at|date:"M d, Y" }}</small>
+                    </div>
+                    <div class="text-end">
+                        <strong>KSh {{ payment.amount }}</strong>
+                        <br>
+                        <span class="badge bg-{% if payment.status == 'successful' %}success{% else %}warning{% endif %}">
+                            {{ payment.status }}
+                        </span>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted">No recent payments</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
